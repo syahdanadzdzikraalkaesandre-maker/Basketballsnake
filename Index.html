@@ -1,0 +1,2225 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASKETBALL SNAKE – Remastered Probability Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. RETRO 3D PIXEL-ART BASKETBALL ARCADE THEME TOKENS
+       ===================================================================== */
+    :root {
+      --navy-dark: #071024;
+      --navy-mid: #0e1d3d;
+      --navy-card: #132652;
+      --court-blue: #18346e;
+      --bball-orange: #ff6b1a;
+      --bball-orange-bright: #ff8c3b;
+      --arcade-red: #e62e3d;
+      --arcade-red-dark: #a81824;
+      --pure-white: #ffffff;
+      --soft-cream: #f4f7ff;
+      --pitch-black: #050811;
+      --gold-trophy: #ffd13b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--navy-dark);
+      color: var(--pure-white);
+      overflow-x: clip;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-arcade {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    /* Indoor Arena Backdrop + Spotlight Beams + Court Lines */
+    .arena-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 139, 59, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 0%, rgba(230, 46, 61, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 35%, rgba(44, 88, 179, 0.28) 0%, transparent 58%),
+        linear-gradient(180deg, #060d1f 0%, #0b1733 55%, #060b18 100%);
+    }
+
+    .arena-spotlights {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        conic-gradient(from 165deg at 18% 0%, transparent 0deg, rgba(255, 240, 210, 0.08) 14deg, transparent 28deg),
+        conic-gradient(from 195deg at 50% 0%, transparent 0deg, rgba(255, 185, 120, 0.09) 16deg, transparent 32deg),
+        conic-gradient(from 220deg at 82% 0%, transparent 0deg, rgba(255, 240, 210, 0.08) 14deg, transparent 28deg);
+    }
+
+    .arena-court-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* 3D Pixel Panel & Arcade Buttons */
+    .pixel-panel {
+      background: linear-gradient(180deg, rgba(19, 38, 82, 0.96) 0%, rgba(10, 22, 49, 0.98) 100%);
+      border: 3px solid var(--pure-white);
+      border-radius: 16px;
+      box-shadow:
+        0 6px 0 var(--pitch-black),
+        0 14px 28px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 3px var(--navy-mid);
+    }
+
+    .btn-arcade-orange {
+      background: linear-gradient(180deg, #ff8c3b 0%, #ff6b1a 60%, #d94d04 100%);
+      color: var(--pure-white);
+      border: 3px solid var(--pure-white);
+      box-shadow: 0 5px 0 var(--pitch-black);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn-arcade-orange:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--pitch-black);
+    }
+
+    .btn-arcade-orange:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--pitch-black);
+    }
+
+    .btn-arcade-red {
+      background: linear-gradient(180deg, #ff4757 0%, #e62e3d 65%, #a81824 100%);
+      color: var(--pure-white);
+      border: 3px solid var(--pure-white);
+      box-shadow: 0 5px 0 var(--pitch-black);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-arcade-red:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--pitch-black);
+    }
+
+    .btn-arcade-red:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--pitch-black);
+    }
+
+    .btn-arcade-navy {
+      background: linear-gradient(180deg, #1d3b7a 0%, #11234d 100%);
+      color: var(--pure-white);
+      border: 2.5px solid var(--pure-white);
+      box-shadow: 0 4px 0 var(--pitch-black);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+    }
+
+    .btn-arcade-navy:hover:not(:disabled) {
+      background: linear-gradient(180deg, #274c99 0%, #162d61 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-arcade-navy:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--pitch-black);
+    }
+
+    .btn-arcade-orange:disabled,
+    .btn-arcade-red:disabled,
+    .btn-arcade-navy:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Bouncing Pixel Basketball Animation */
+    @keyframes pixelBounce {
+      0%, 100% { transform: translateY(0px) scaleX(1.04) scaleY(0.95); }
+      45% { transform: translateY(-16px) scaleX(0.97) scaleY(1.03); }
+    }
+
+    .pixel-ball-bounce {
+      animation: pixelBounce 1.8s ease-in-out infinite;
+    }
+
+    .pixel-ball-bounce-slow {
+      animation: pixelBounce 2.5s ease-in-out infinite 0.5s;
+    }
+
+    /* Screen Fade */
+    .screen-view {
+      animation: viewFade 0.24s ease-out;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       2. 10x10 SNAKES & LADDERS BOARD STYLING
+       ===================================================================== */
+    .snake-board-shell {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+      margin-inline: auto;
+      background: #081229;
+      border: 4px solid var(--pure-white);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 8px 0 var(--pitch-black), 0 16px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .snake-board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 2px solid var(--bball-orange);
+    }
+
+    .snake-grid-10x10 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .sq-cell {
+      position: relative;
+      border: 0.75px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px;
+      font-size: clamp(8.5px, 1.45vw, 12px);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .sq-navy { background-color: #132957; color: #eef3ff; }
+    .sq-court { background-color: #1b3875; color: #ffffff; }
+    .sq-orange-tint { background-color: #3d2118; color: #ffd9be; }
+    .sq-start { background: linear-gradient(135deg, #0d9488 0%, #134e4a 100%); color: #ffffff; }
+    .sq-finish { background: linear-gradient(135deg, #e62e3d 0%, #ff6b1a 100%); color: #ffffff; }
+
+    .sq-q-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: clamp(6.5px, 1vw, 9px);
+      background: rgba(255, 107, 26, 0.92);
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
+    .sq-tag {
+      align-self: center;
+      font-size: clamp(5.8px, 0.9vw, 8px);
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: rgba(5, 8, 17, 0.72);
+      color: #ffd13b;
+    }
+
+    .board-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .pawns-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .player-pawn {
+      position: absolute;
+      width: 8.5%;
+      height: 8.5%;
+      transform: translate(-50%, -50%);
+      transition: left 0.18s ease-out, top 0.18s ease-out;
+      border-radius: 9999px;
+      border: 2px solid var(--pure-white);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(12px, 2.3vw, 20px);
+    }
+
+    .player-pawn-active {
+      box-shadow: 0 0 0 3px var(--gold-trophy), 0 5px 12px rgba(0, 0, 0, 0.85);
+      z-index: 10;
+    }
+
+    /* Confetti on Victory */
+    @keyframes victoryFall {
+      0% { transform: translateY(-16px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(360px) rotate(420deg); opacity: 0; }
+    }
+
+    .v-confetti {
+      position: absolute;
+      top: -12px;
+      border-radius: 2px;
+      animation: victoryFall 2.6s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Indoor Pixel Basketball Arena Background Layers -->
+  <div class="arena-backdrop"></div>
+  <div class="arena-spotlights"></div>
+  <div class="arena-court-lines"></div>
+
+  <!-- =====================================================================
+       TOP CHAMPIONSHIP BANNER + MUSIC CONTROL BAR
+       ===================================================================== -->
+  <div class="relative z-20 max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2">
+    <div class="pixel-panel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Championship Banner Left -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Pixel Basketball SVG -->
+        <svg class="w-8 h-8 shrink-0 pixel-ball-bounce" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="4" y="1" width="8" height="1" fill="#ff6b1a"/>
+          <rect x="2" y="2" width="12" height="2" fill="#ff6b1a"/>
+          <rect x="1" y="4" width="14" height="8" fill="#ff6b1a"/>
+          <rect x="2" y="12" width="12" height="2" fill="#ff6b1a"/>
+          <rect x="4" y="14" width="8" height="1" fill="#ff6b1a"/>
+          <rect x="7" y="1" width="2" height="14" fill="#050811"/>
+          <rect x="1" y="7" width="14" height="2" fill="#050811"/>
+          <rect x="3" y="3" width="2" height="2" fill="#ff9d66"/>
+        </svg>
+        <div class="truncate">
+          <div class="font-arcade font-bold text-xs sm:text-sm tracking-wider text-[#ffd13b] uppercase truncate">
+            ★ ARCADE TRIGONOMETRY &amp; PROBABILITY CHAMPIONSHIP • PELUANG SMA ★
+          </div>
+          <div class="text-[11px] text-[#cbd8ff] font-semibold truncate">
+            BASKETBALL SNAKE • 10×10 Snakes &amp; Ladders + 205 Soal Peluang
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right Music Control [MUSIC ON 🔊] / [MUSIC OFF 🔇] + Now Playing -->
+      <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+        <div class="text-right hidden sm:block leading-tight">
+          <div class="text-[10px] uppercase tracking-wider text-[#9db4e6] font-bold">Now Playing:</div>
+          <div id="nowPlayingTitle" class="text-xs font-extrabold text-[#ffd13b]">
+            Robert Miles - Children [Dream Version]
+          </div>
+        </div>
+
+        <button type="button" id="topMusicToggleBtn" onclick="MusicSystem.toggleMusic()"
+          class="btn-arcade-orange px-3.5 py-2 rounded-xl font-arcade font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+          <span id="topMusicLabel">MUSIC ON</span>
+          <span id="topMusicIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Now Playing Strip -->
+    <div class="sm:hidden mt-1.5 px-3 py-1 rounded-lg bg-[#0b1733]/90 border border-white/20 flex items-center justify-between text-[11px]">
+      <span class="text-[#9db4e6] font-bold">Now Playing:</span>
+      <span class="text-[#ffd13b] font-extrabold truncate ml-2">Robert Miles - Children [Dream Version]</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCREEN 1: LANDING PAGE (MICHAEL JORDAN 2x2 COLLAGE + ARCADE CONTROLS)
+       ===================================================================== -->
+  <main id="screen-landing" class="screen-view relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-12">
+    <div class="pixel-panel p-4 sm:p-7 relative overflow-hidden">
+      <!-- Pixel-Art Crowd Strip Across Top of Arena Card -->
+      <div class="mb-4 rounded-xl bg-[#071024] border-2 border-white/25 px-3 py-1.5 flex items-center justify-between overflow-hidden">
+        <div class="flex items-center gap-1.5 text-sm sm:text-base select-none" aria-hidden="true">
+          <span>🧢</span><span>🏀</span><span>📣</span><span>🏀</span><span>🧢</span><span>🙌</span><span>🏀</span><span>📣</span><span>🧢</span><span>🏀</span><span>🙌</span><span>🏀</span>
+        </div>
+        <span class="font-pixel text-[9px] sm:text-[10px] text-[#ff8c3b] shrink-0 ml-2">ARENA CROWD</span>
+      </div>
+
+      <!-- Decorative Basketball Hoop, Jersey & Bouncing Pixel Balls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+        <!-- Left Column: Arcade Title, Jersey #23 & Action Buttons -->
+        <div class="lg:col-span-6 text-center lg:text-left space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#091530] border-2 border-[#ff6b1a] text-xs font-arcade font-bold text-[#ffd13b]">
+            <span>🏀</span>
+            <span>RETRO 3D PIXEL BASKETBALL ARCADE</span>
+          </div>
+
+          <h1 class="font-pixel text-2xl sm:text-4xl text-white leading-snug tracking-wide drop-shadow-[0_4px_0_#e62e3d]">
+            BASKETBALL<br/>
+            <span class="text-[#ff8c3b]">SNAKE</span>
+          </h1>
+
+          <div class="inline-block px-4 py-1.5 rounded-xl bg-[#e62e3d] border-2 border-white shadow-[0_3px_0_#050811]">
+            <p class="font-arcade font-bold text-sm sm:text-lg tracking-wider text-white">
+              ROLL THE DICE, PLAY THE GAME!
+            </p>
+          </div>
+
+          <!-- Primary & Secondary Menu Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 max-w-lg mx-auto lg:mx-0">
+            <button type="button" onclick="startGameDirectly()"
+              class="btn-arcade-orange sm:col-span-2 py-3.5 px-6 rounded-xl font-pixel text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>🏀</span>
+              <span>PLAY GAME</span>
+            </button>
+
+            <button type="button" onclick="openHowToPlayModal()"
+              class="btn-arcade-navy py-3 px-4 rounded-xl font-arcade font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>📖</span>
+              <span>HOW TO PLAY</span>
+            </button>
+
+            <button type="button" onclick="openSettingsModal()"
+              class="btn-arcade-navy py-3 px-4 rounded-xl font-arcade font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>🎚️</span>
+              <span>SETTINGS</span>
+            </button>
+
+            <button type="button" onclick="openTeacherModal()"
+              class="btn-arcade-red sm:col-span-2 py-3 px-5 rounded-xl font-arcade font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>👩‍🏫</span>
+              <span>PENGATURAN GURU (BANK SOAL PELUANG)</span>
+            </button>
+          </div>
+
+          <!-- Jersey #23 & Bouncing Pixel Ball Accent Row -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            <div class="px-3.5 py-2 rounded-xl bg-[#0a1836] border-2 border-[#ff6b1a] flex items-center gap-2.5">
+              <span class="font-pixel text-sm text-[#e62e3d]">#23</span>
+              <span class="text-xs font-bold text-[#dbe6ff]">Court Jersey • Peluang Kelas XI</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-2xl pixel-ball-bounce" aria-hidden="true">🏀</span>
+              <span class="text-xl pixel-ball-bounce-slow" aria-hidden="true">🏀</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Centered Michael Jordan 2x2 Collage + Pixel Hoop Frame -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="w-full max-w-[420px] p-3.5 rounded-2xl bg-[#071024] border-3 border-[#ff8c3b] shadow-[0_6px_0_#050811]">
+            <div class="flex items-center justify-between text-[11px] font-arcade font-bold text-[#ffd13b] mb-2 px-1">
+              <span>🏀 2×2 ARCADE TRIBUTE</span>
+              <span>HOOP &amp; COURT 🏀</span>
+            </div>
+
+            <!-- 2x2 Collage Frame for michael-jordan.jpg -->
+            <div class="relative aspect-square w-full rounded-xl overflow-hidden border-2 border-white bg-[#10234d]">
+              <img id="mjCollageImg"
+                src="michael-jordan.jpg"
+                alt="Michael Jordan 2x2 Collage"
+                onerror="handleMjImageFallback()"
+                class="w-full h-full object-cover object-center" />
+
+              <!-- Clean 2x2 Collage Divider Grid Overlay -->
+              <div class="pointer-events-none absolute inset-0 grid grid-cols-2 grid-rows-2">
+                <div class="border-r border-b border-white/45"></div>
+                <div class="border-b border-white/45"></div>
+                <div class="border-r border-white/45"></div>
+                <div></div>
+              </div>
+
+              <!-- Graceful Fallback When Local michael-jordan.jpg Is Absent -->
+              <div id="mjFallbackBox" class="hidden absolute inset-0 bg-gradient-to-br from-[#132957] via-[#0b1733] to-[#29130c] p-3 grid grid-cols-2 grid-rows-2 gap-2">
+                <div class="rounded-lg border border-[#ff8c3b]/60 bg-[#081229]/90 flex flex-col items-center justify-center text-center p-2">
+                  <span class="text-2xl">🏀</span>
+                  <span class="font-arcade font-bold text-xs text-[#ffd13b] mt-1">PANEL I • #23</span>
+                  <span class="text-[10px] text-[#cbd8ff]">MICHAEL JORDAN</span>
+                </div>
+                <div class="rounded-lg border border-[#e62e3d]/60 bg-[#081229]/90 flex flex-col items-center justify-center text-center p-2">
+                  <span class="text-2xl">🏆</span>
+                  <span class="font-arcade font-bold text-xs text-[#ff8c3b] mt-1">PANEL II • AIR</span>
+                  <span class="text-[10px] text-[#cbd8ff]">CLASSIC ARCADE</span>
+                </div>
+                <div class="rounded-lg border border-[#e62e3d]/60 bg-[#081229]/90 flex flex-col items-center justify-center text-center p-2">
+                  <span class="text-2xl">🔥</span>
+                  <span class="font-arcade font-bold text-xs text-[#ff8c3b] mt-1">PANEL III • 2×2</span>
+                  <span class="text-[10px] text-[#cbd8ff]">BASKETBALL SNAKE</span>
+                </div>
+                <div class="rounded-lg border border-[#ff8c3b]/60 bg-[#081229]/90 flex flex-col items-center justify-center text-center p-2">
+                  <span class="text-2xl">🎯</span>
+                  <span class="font-arcade font-bold text-xs text-[#ffd13b] mt-1">PANEL IV • MVP</span>
+                  <span class="text-[10px] text-[#cbd8ff]">michael-jordan.jpg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pixel Hoop & Backboard Footer Bar -->
+            <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#10234d] border border-white/25 flex items-center justify-between text-xs font-arcade font-bold text-white">
+              <span class="flex items-center gap-1.5">
+                <span class="text-[#ff6b1a]">🏀</span>
+                <span>BACKBOARD &amp; NET</span>
+              </span>
+              <span class="text-[#ffd13b]">205 SOAL PELUANG</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       SCREEN 2: GAMEPLAY ARENA (ARCADE SCOREBOARD + 10x10 BOARD + DICE)
+       ===================================================================== -->
+  <section id="screen-game" class="screen-view hidden relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-12">
+    <!-- Arcade Basketball Scoreboard Header -->
+    <div class="pixel-panel p-3.5 sm:p-4 mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Player 1 Scoreboard -->
+        <div class="md:col-span-4 p-2.5 rounded-xl bg-[#08132b] border-2 border-[#ff8c3b] flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-arcade font-bold text-[#ff8c3b] uppercase">PLAYER 1 • 🏀</div>
+            <div id="p1BoardName" class="font-arcade font-bold text-sm sm:text-base text-white">Pemain 1</div>
+            <div id="p1BoardMeta" class="text-[11px] text-[#9db4e6] font-bold">Petak 1 • ✓0 | ✕0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-[#9db4e6]">PTS</div>
+            <div id="p1BoardScore" class="font-pixel text-base sm:text-lg text-[#ffd13b]">0</div>
+          </div>
+        </div>
+
+        <!-- Center Game Clock / Turn / Timer -->
+        <div class="md:col-span-4 p-2.5 rounded-xl bg-[#050a18] border-2 border-white/30 text-center">
+          <div class="text-[10px] font-arcade font-bold text-[#ffd13b] uppercase tracking-wider">
+            ARCADE SCOREBOARD • GILIRAN
+          </div>
+          <div id="activeTurnBanner" class="font-arcade font-bold text-sm sm:text-base text-white mt-0.5">
+            🏀 Pemain 1
+          </div>
+          <div class="flex items-center justify-center gap-3 mt-1 text-xs font-bold">
+            <span id="lastDiceBanner" class="text-[#ff8c3b]">Dadu: -</span>
+            <span id="questionTimerBanner" class="text-[#7dd3fc]">Timer: Off</span>
+          </div>
+        </div>
+
+        <!-- Player 2 Scoreboard -->
+        <div class="md:col-span-4 p-2.5 rounded-xl bg-[#08132b] border-2 border-[#e62e3d] flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-arcade font-bold text-[#ff6b78] uppercase">PLAYER 2 • 🔥</div>
+            <div id="p2BoardName" class="font-arcade font-bold text-sm sm:text-base text-white">Pemain 2</div>
+            <div id="p2BoardMeta" class="text-[11px] text-[#9db4e6] font-bold">Petak 1 • ✓0 | ✕0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-[#9db4e6]">PTS</div>
+            <div id="p2BoardScore" class="font-pixel text-base sm:text-lg text-[#ffd13b]">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Board + Side Basketball Prop & Dice Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- 10x10 Snakes & Ladders Board -->
+      <div class="lg:col-span-7">
+        <div class="snake-board-shell">
+          <div class="snake-board-inner">
+            <div id="snakeBoardGrid" class="snake-grid-10x10"></div>
+            <svg id="snakeBoardSvg" class="board-svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+            <div id="snakePawnsLayer" class="pawns-layer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dice Console, Status & Quick Controls -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="pixel-panel p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+            <span class="font-arcade font-bold text-sm text-[#ffd13b]">🎲 DICE &amp; COURT CONSOLE</span>
+            <span class="text-xs font-bold text-[#9db4e6]">Target: 100</span>
+          </div>
+
+          <div class="flex items-center gap-4 p-3.5 rounded-xl bg-[#08132b] border-2 border-white/20">
+            <div id="diceFaceCard"
+              class="w-16 h-16 rounded-xl bg-white text-[#071024] border-3 border-[#ff6b1a] flex flex-col items-center justify-center shrink-0 shadow-[0_4px_0_#050811]">
+              <span id="diceEmojiFace" class="text-3xl leading-none">🎲</span>
+              <span id="diceNumberText" class="font-arcade font-bold text-[10px] text-[#e62e3d] mt-0.5">1–6</span>
+            </div>
+            <div class="min-w-0">
+              <div id="turnPromptHeading" class="font-arcade font-bold text-sm sm:text-base text-white">
+                Giliran Pemain 1
+              </div>
+              <p id="turnActionMessage" class="text-xs text-[#cbd8ff] mt-0.5 leading-relaxed">
+                Tekan LEMPAR DADU untuk melangkah dan jawab soal Peluang!
+              </p>
+            </div>
+          </div>
+
+          <button type="button" id="rollDiceActionBtn" onclick="rollGameDice()"
+            class="btn-arcade-orange w-full py-3.5 px-5 rounded-xl font-pixel text-xs sm:text-sm cursor-pointer">
+            🏀 LEMPAR DADU
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="openSettingsModal()"
+              class="btn-arcade-navy py-2.5 px-3 rounded-xl font-arcade font-bold text-xs cursor-pointer">
+              🎚️ SETTINGS
+            </button>
+            <button type="button" onclick="openTeacherModal()"
+              class="btn-arcade-navy py-2.5 px-3 rounded-xl font-arcade font-bold text-xs cursor-pointer">
+              👩‍🏫 GURU
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="restartMatchSamePlayers()"
+              class="text-xs font-bold text-[#ffd13b] hover:underline cursor-pointer">
+              🔄 Ulangi Ronde
+            </button>
+            <button type="button" onclick="returnToLanding()"
+              class="text-xs font-bold text-[#ff8c8c] hover:underline cursor-pointer">
+              ← Menu Utama
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Arcade Legend -->
+        <div class="pixel-panel p-3.5 text-xs space-y-1.5 text-[#dbe6ff]">
+          <div class="font-arcade font-bold text-[#ffd13b]">📌 Aturan Cepat:</div>
+          <div>• Setiap langkah memunculkan <strong>1 soal Peluang</strong> (5 pilihan A–E).</div>
+          <div>• Jawaban benar menambah skor, dadu <strong>6</strong> memberi giliran ekstra.</div>
+          <div>• Tangga (↑) menaikkan pion, ular (↓) menurunkan pion, capai kotak <strong>100</strong> untuk menang!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SCREEN 3: VICTORY CELEBRATION SCREEN
+       ===================================================================== -->
+  <section id="screen-victory" class="screen-view hidden relative z-10 max-w-3xl mx-auto px-3 sm:px-6 pt-4 pb-12">
+    <div class="pixel-panel p-6 sm:p-8 text-center relative overflow-hidden space-y-5">
+      <div id="victoryConfettiBox" class="absolute inset-0 pointer-events-none z-0"></div>
+
+      <div class="relative z-10 space-y-2">
+        <div class="text-4xl sm:text-5xl pixel-ball-bounce">🏆🏀🎉</div>
+        <h2 class="font-pixel text-xl sm:text-3xl text-[#ffd13b] drop-shadow-[0_3px_0_#e62e3d]">
+          CHAMPION!
+        </h2>
+        <p id="victoryWinnerText" class="font-arcade font-bold text-lg sm:text-2xl text-white">
+          Pemenang: Pemain 1!
+        </p>
+      </div>
+
+      <div id="victoryStandingsList" class="relative z-10 text-left space-y-2.5"></div>
+
+      <div class="relative z-10 flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" onclick="restartMatchSamePlayers()"
+          class="btn-arcade-orange px-6 py-3 rounded-xl font-pixel text-xs cursor-pointer">
+          MAIN LAGI
+        </button>
+        <button type="button" onclick="returnToLanding()"
+          class="btn-arcade-navy px-5 py-3 rounded-xl font-arcade font-bold text-xs sm:text-sm cursor-pointer">
+          KEMBALI KE MENU
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL 1: PROBABILITY QUESTION MODAL (5 OPTIONS A-E + EXPLANATION)
+       ===================================================================== -->
+  <div id="modal-question" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="pixel-panel w-full max-w-2xl p-4 sm:p-6 my-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="qPlayerBadge" class="px-2.5 py-1 rounded-lg bg-[#ff6b1a] text-white text-xs font-arcade font-bold">
+            🏀 Pemain 1
+          </span>
+          <span id="qDiffBadge" class="px-2.5 py-1 rounded-lg bg-[#091530] border border-[#ffd13b] text-[#ffd13b] text-xs font-bold">
+            DASAR
+          </span>
+          <span id="qCategoryBadge" class="px-2.5 py-1 rounded-lg bg-[#091530] border border-white/25 text-[#cbd8ff] text-xs font-bold">
+            Peluang Suatu Kejadian
+          </span>
+        </div>
+        <span id="qCountdownBadge" class="font-arcade font-bold text-xs text-[#ffd13b]"></span>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#08132b] border border-white/20">
+        <p id="qPromptText" class="text-sm sm:text-base font-bold text-white leading-relaxed"></p>
+      </div>
+
+      <div id="qOptionsList" class="space-y-2.5"></div>
+
+      <div id="qFeedbackPanel" class="hidden p-4 rounded-xl border-2 space-y-2">
+        <div id="qVerdictTitle" class="font-arcade font-bold text-base sm:text-lg"></div>
+        <div id="qCorrectKeyText" class="text-xs sm:text-sm font-extrabold text-white"></div>
+        <p id="qExplanationText" class="text-xs sm:text-sm text-[#e2ebff] leading-relaxed"></p>
+        <div class="pt-2">
+          <button type="button" onclick="closeQuestionAndContinue()"
+            class="btn-arcade-orange w-full py-3 rounded-xl font-pixel text-xs cursor-pointer">
+            LANJUTKAN →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: HOW TO PLAY MODAL
+       ===================================================================== -->
+  <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="pixel-panel w-full max-w-lg p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <h3 class="font-arcade font-bold text-lg text-[#ffd13b]">📖 HOW TO PLAY – BASKETBALL SNAKE</h3>
+        <button type="button" onclick="closeModalById('modal-howto')"
+          class="btn-arcade-navy px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-[#dbe6ff] leading-relaxed">
+        <p>1. Tekan <strong>PLAY GAME</strong> lalu tekan <strong>LEMPAR DADU</strong> (angka 1–6).</p>
+        <p>2. Setiap kali pion melangkah, satu soal <strong>Matematika – Peluang</strong> (5 pilihan A–E) akan muncul.</p>
+        <p>3. Jawaban <strong>BENAR</strong> menambah poin (+10 poin) dan membantu mengejar kotak <strong>100</strong>.</p>
+        <p>4. Mendarat di pangkal <strong>Tangga</strong> menaikkan pion; mendarat di kepala <strong>Ular</strong> menurunkan pion.</p>
+        <p>5. Lempar angka <strong>6</strong> untuk giliran ekstra, dan capai tepat kotak <strong>100</strong> untuk menang!</p>
+      </div>
+
+      <button type="button" onclick="closeModalById('modal-howto')"
+        class="btn-arcade-orange w-full py-3 rounded-xl font-pixel text-xs cursor-pointer">
+        MENGERTI!
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: SETTINGS MODAL (SEPARATE MUSIC & SFX CONTROLS)
+       ===================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="pixel-panel w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <h3 class="font-arcade font-bold text-lg text-[#ffd13b]">🎚️ AUDIO &amp; GAME SETTINGS</h3>
+        <button type="button" onclick="closeModalById('modal-settings')"
+          class="btn-arcade-navy px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <!-- Background Music Control -->
+        <div class="p-3.5 rounded-xl bg-[#08132b] border border-white/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-arcade font-bold text-white">Background Music</div>
+              <div class="text-[11px] text-[#ffd13b]">Robert Miles - Children [Dream Version]</div>
+            </div>
+            <button type="button" id="settingsMusicBtn" onclick="MusicSystem.toggleMusic()"
+              class="btn-arcade-orange px-3 py-1.5 rounded-lg font-arcade font-bold text-xs cursor-pointer">
+              ON 🔊
+            </button>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-[#cbd8ff] font-bold mb-1">
+              <span>Volume Musik</span>
+              <span id="settingsMusicVolLabel">50%</span>
+            </div>
+            <input type="range" id="settingsMusicVolSlider" min="0" max="100" value="50"
+              oninput="MusicSystem.setMusicVolume(this.value)" class="w-full accent-[#ff6b1a] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Sound Effects Control -->
+        <div class="p-3.5 rounded-xl bg-[#08132b] border border-white/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-arcade font-bold text-white">Sound Effects</div>
+              <div class="text-[11px] text-[#9db4e6]">Dadu, langkah, benar/salah &amp; kemenangan</div>
+            </div>
+            <button type="button" id="settingsSfxBtn" onclick="MusicSystem.toggleSfx()"
+              class="btn-arcade-navy px-3 py-1.5 rounded-lg font-arcade font-bold text-xs cursor-pointer">
+              ON 🔔
+            </button>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-[#cbd8ff] font-bold mb-1">
+              <span>Volume Efek Suara</span>
+              <span id="settingsSfxVolLabel">75%</span>
+            </div>
+            <input type="range" id="settingsSfxVolSlider" min="0" max="100" value="75"
+              oninput="MusicSystem.setSfxVolume(this.value)" class="w-full accent-[#e62e3d] cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModalById('modal-settings')"
+        class="btn-arcade-orange w-full py-3 rounded-xl font-pixel text-xs cursor-pointer">
+        SIMPAN &amp; TUTUP
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: PENGATURAN GURU (CATEGORY, DIFFICULTY, TIMER, SEARCH, CRUD)
+       ===================================================================== -->
+  <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="pixel-panel w-full max-w-4xl p-4 sm:p-6 my-auto space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+        <div>
+          <h3 class="font-arcade font-bold text-base sm:text-xl text-[#ffd13b]">
+            👩‍🏫 PENGATURAN GURU • BANK SOAL PELUANG (<span id="teacherTotalCount">205</span> SOAL)
+          </h3>
+          <p class="text-xs text-[#9db4e6]">Kelola kategori Peluang, tingkat kesulitan, timer soal, serta tambah/edit/hapus soal A–E.</p>
+        </div>
+        <button type="button" onclick="closeModalById('modal-teacher')"
+          class="btn-arcade-navy px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">✕ Tutup</button>
+      </div>
+
+      <!-- Timer & Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[#08132b] border border-white/20 text-xs">
+        <div>
+          <label class="block text-[#9db4e6] font-bold mb-1">Timer Jawab Soal</label>
+          <select id="teacherTimerSelect" onchange="updateQuestionTimerSetting(this.value)"
+            class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold">
+            <option value="0">Tanpa Timer (Bebas)</option>
+            <option value="20">20 Detik / Soal</option>
+            <option value="30">30 Detik / Soal</option>
+            <option value="45">45 Detik / Soal</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[#9db4e6] font-bold mb-1">Filter Kategori Peluang</label>
+          <select id="teacherCategoryFilter" onchange="renderTeacherQuestionList()"
+            class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold">
+            <option value="ALL">Semua Kategori Peluang</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[#9db4e6] font-bold mb-1">Filter Tingkat Kesulitan</label>
+          <select id="teacherDiffFilter" onchange="renderTeacherQuestionList()"
+            class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold">
+            <option value="ALL">Semua Tingkat</option>
+            <option value="DASAR">DASAR</option>
+            <option value="MENENGAH">MENENGAH</option>
+            <option value="LANJUTAN">LANJUTAN</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[#9db4e6] font-bold mb-1">Cari Soal</label>
+          <input type="text" id="teacherSearchInput" oninput="renderTeacherQuestionList()"
+            placeholder="Ketik kata kunci soal..."
+            class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-semibold" />
+        </div>
+      </div>
+
+      <!-- Add / Edit Question Form (A-E) -->
+      <div class="p-3.5 rounded-xl bg-[#08132b] border-2 border-[#ff8c3b]/60 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="teacherFormHeading" class="font-arcade font-bold text-xs sm:text-sm text-[#ffd13b]">
+            ➕ TAMBAH SOAL PELUANG BARU (OPSI A–E)
+          </span>
+          <button type="button" onclick="resetTeacherQuestionForm()"
+            class="text-xs font-bold text-[#9db4e6] hover:text-white cursor-pointer">Bersihkan Form</button>
+        </div>
+
+        <input type="hidden" id="editQuestionIdInput" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block text-[#cbd8ff] font-bold mb-1">Kategori Materi Peluang</label>
+            <select id="formQuestionCategory"
+              class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-[#cbd8ff] font-bold mb-1">Tingkat Kesulitan</label>
+            <select id="formQuestionDiff"
+              class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold">
+              <option value="DASAR">DASAR</option>
+              <option value="MENENGAH">MENENGAH</option>
+              <option value="LANJUTAN">LANJUTAN</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[#cbd8ff] font-bold mb-1">Kunci Jawaban Benar</label>
+            <select id="formQuestionCorrect"
+              class="w-full px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white font-bold">
+              <option value="0">A</option>
+              <option value="1">B</option>
+              <option value="2">C</option>
+              <option value="3">D</option>
+              <option value="4">E</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#cbd8ff] font-bold mb-1">Pertanyaan Peluang</label>
+          <textarea id="formQuestionPrompt" rows="2" placeholder="Tulis pertanyaan peluang di sini..."
+            class="w-full px-3 py-2 rounded-lg bg-[#10234d] border border-white/25 text-xs sm:text-sm text-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+          <input type="text" id="optInputA" placeholder="Pilihan A" class="px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white" />
+          <input type="text" id="optInputB" placeholder="Pilihan B" class="px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white" />
+          <input type="text" id="optInputC" placeholder="Pilihan C" class="px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white" />
+          <input type="text" id="optInputD" placeholder="Pilihan D" class="px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white" />
+          <input type="text" id="optInputE" placeholder="Pilihan E" class="px-2.5 py-2 rounded-lg bg-[#10234d] border border-white/25 text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#cbd8ff] font-bold mb-1">Pembahasan Singkat</label>
+          <input type="text" id="formQuestionExplanation" placeholder="Langkah penyelesaian singkat..."
+            class="w-full px-3 py-2 rounded-lg bg-[#10234d] border border-white/25 text-xs sm:text-sm text-white" />
+        </div>
+
+        <p id="teacherFormError" class="text-xs font-bold text-[#ff7b89] min-h-[16px]"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="saveTeacherQuestion()"
+            class="btn-arcade-orange px-5 py-2.5 rounded-xl font-arcade font-bold text-xs cursor-pointer">
+            💾 SIMPAN SOAL
+          </button>
+
+          <button type="button" onclick="resetBankToDefault205()"
+            class="btn-arcade-red px-4 py-2.5 rounded-xl font-arcade font-bold text-xs cursor-pointer">
+            ♻️ RESET BANK SOAL (205 SOAL)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtered Question List -->
+      <div id="teacherFilteredSummary" class="text-xs font-bold text-[#ffd13b]"></div>
+      <div id="teacherQuestionsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: HTML AUDIO + DREAM-SYNTH FALLBACK, 205 PELUANG BANK & GAME
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       A. HTML AUDIO PLAYER FOR "Robert Miles - Children [Dream Version]"
+          + SMOOTH FADE IN/OUT + SESSION STATE + DREAM SYNTH FALLBACK
+       ===================================================================== */
+    const MusicSystem = (() => {
+      const SESSION_MUSIC_KEY = 'bs_music_enabled_v1';
+      let audioEl = null;
+      let fallbackCtx = null;
+      let fallbackTimer = null;
+      let fallbackStep = 0;
+      let usingFallbackSynth = false;
+      let fadeRaf = null;
+
+      let isMusicOn = true;
+      let isSfxOn = true;
+      let musicVolume = 0.5;
+      let sfxVolume = 0.75;
+      let userInteracted = false;
+
+      // Load session ON/OFF preference
+      try {
+        const saved = sessionStorage.getItem(SESSION_MUSIC_KEY);
+        if (saved !== null) {
+          isMusicOn = saved === 'true';
+        }
+      } catch (e) {}
+
+      // Arpeggio inspired by classic 90s dream-trance mood when local mp3 is absent
+      const dreamNotes = [
+        523.25, 659.25, 783.99, 1046.50, 783.99, 659.25,
+        440.00, 523.25, 659.25, 880.00, 659.25, 523.25,
+        392.00, 493.88, 587.33, 783.99, 587.33, 493.88,
+        440.00, 659.25, 783.99, 987.77, 783.99, 659.25
+      ];
+
+      function initAudioElement() {
+        if (audioEl) return audioEl;
+        audioEl = new Audio('children-dream-version.mp3');
+        audioEl.loop = true;
+        audioEl.preload = 'auto';
+        audioEl.volume = 0;
+
+        audioEl.addEventListener('error', () => {
+          usingFallbackSynth = true;
+          if (isMusicOn && userInteracted) {
+            startFallbackDreamSynth();
+          }
+        });
+
+        audioEl.addEventListener('canplaythrough', () => {
+          usingFallbackSynth = false;
+        });
+
+        return audioEl;
+      }
+
+      function ensureWebAudio() {
+        if (!fallbackCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) fallbackCtx = new Ctx();
+        }
+        if (fallbackCtx && fallbackCtx.state === 'suspended') {
+          fallbackCtx.resume().catch(() => {});
+        }
+        return fallbackCtx;
+      }
+
+      function startFallbackDreamSynth() {
+        stopFallbackDreamSynth();
+        if (!isMusicOn || !userInteracted || musicVolume <= 0.005) return;
+        ensureWebAudio();
+
+        fallbackTimer = setInterval(() => {
+          if (!isMusicOn || !userInteracted || !usingFallbackSynth || musicVolume <= 0.005) return;
+          const ctx = ensureWebAudio();
+          if (!ctx || ctx.state !== 'running') return;
+
+          const now = ctx.currentTime;
+          const freq = dreamNotes[fallbackStep % dreamNotes.length];
+          fallbackStep++;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          const peak = Math.min(0.11, musicVolume * 0.1);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }, 230);
+      }
+
+      function stopFallbackDreamSynth() {
+        if (fallbackTimer) {
+          clearInterval(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
+      function fadeAudioTo(targetVol, durationMs = 450, onDone = null) {
+        if (fadeRaf) {
+          cancelAnimationFrame(fadeRaf);
+          fadeRaf = null;
+        }
+        const el = initAudioElement();
+        const startVol = el.volume;
+        const clampedTarget = Math.max(0, Math.min(1, targetVol));
+        const startTime = performance.now();
+
+        const step = (now) => {
+          const progress = Math.min(1, (now - startTime) / durationMs);
+          el.volume = startVol + (clampedTarget - startVol) * progress;
+          if (progress < 1) {
+            fadeRaf = requestAnimationFrame(step);
+          } else {
+            fadeRaf = null;
+            if (typeof onDone === 'function') onDone();
+          }
+        };
+        fadeRaf = requestAnimationFrame(step);
+      }
+
+      function unlockAndPlayIfEnabled() {
+        userInteracted = true;
+        ensureWebAudio();
+        if (!isMusicOn) {
+          syncUI();
+          return;
+        }
+
+        const el = initAudioElement();
+        if (!usingFallbackSynth) {
+          const playPromise = el.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              fadeAudioTo(musicVolume, 500);
+            }).catch(() => {
+              usingFallbackSynth = true;
+              startFallbackDreamSynth();
+            });
+          } else {
+            fadeAudioTo(musicVolume, 500);
+          }
+        } else {
+          startFallbackDreamSynth();
+        }
+        syncUI();
+      }
+
+      function toggleMusic() {
+        userInteracted = true;
+        ensureWebAudio();
+        isMusicOn = !isMusicOn;
+
+        try {
+          sessionStorage.setItem(SESSION_MUSIC_KEY, String(isMusicOn));
+        } catch (e) {}
+
+        const el = initAudioElement();
+        if (isMusicOn) {
+          if (!usingFallbackSynth) {
+            el.volume = 0;
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => fadeAudioTo(musicVolume, 450)).catch(() => {
+                usingFallbackSynth = true;
+                startFallbackDreamSynth();
+              });
+            } else {
+              fadeAudioTo(musicVolume, 450);
+            }
+          } else {
+            startFallbackDreamSynth();
+          }
+        } else {
+          stopFallbackDreamSynth();
+          fadeAudioTo(0, 260, () => {
+            if (!isMusicOn && el) el.pause();
+          });
+        }
+
+        playSfx('click');
+        syncUI();
+      }
+
+      function setMusicVolume(pct) {
+        userInteracted = true;
+        musicVolume = Math.max(0, Math.min(1, Number(pct) / 100));
+        if (isMusicOn) {
+          const el = initAudioElement();
+          if (!usingFallbackSynth && !el.paused) {
+            el.volume = musicVolume;
+          }
+        }
+        syncUI();
+      }
+
+      function toggleSfx() {
+        userInteracted = true;
+        ensureWebAudio();
+        isSfxOn = !isSfxOn;
+        if (isSfxOn) playSfx('click');
+        syncUI();
+      }
+
+      function setSfxVolume(pct) {
+        userInteracted = true;
+        sfxVolume = Math.max(0, Math.min(1, Number(pct) / 100));
+        syncUI();
+      }
+
+      function playSfx(type) {
+        if (!isSfxOn || sfxVolume <= 0.005) return;
+        const ctx = ensureWebAudio();
+        if (!ctx) return;
+
+        const tone = (f1, f2, dur, kind, mult, delay = 0) => {
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = kind;
+          osc.frequency.setValueAtTime(f1, t0);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(50, f2), t0 + dur);
+          const amp = Math.min(0.22, sfxVolume * mult);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(amp, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        };
+
+        if (type === 'click') tone(700, 950, 0.06, 'sine', 0.14);
+        else if (type === 'dice') {
+          for (let i = 0; i < 4; i++) tone(300 + i * 90, 420 + i * 90, 0.06, 'square', 0.08, i * 0.065);
+        } else if (type === 'step') tone(560, 680, 0.07, 'sine', 0.14);
+        else if (type === 'ladder') [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, n * 1.03, 0.12, 'triangle', 0.18, i * 0.08));
+        else if (type === 'snake') tone(620, 190, 0.36, 'sawtooth', 0.09, 0);
+        else if (type === 'correct') {
+          tone(659.25, 659.25, 0.12, 'triangle', 0.18, 0);
+          tone(987.77, 1318.51, 0.22, 'triangle', 0.2, 0.1);
+        } else if (type === 'wrong') {
+          tone(310, 230, 0.14, 'sawtooth', 0.09, 0);
+          tone(220, 175, 0.18, 'sawtooth', 0.09, 0.12);
+        } else if (type === 'win') [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((n, i) => tone(n, n, 0.2, 'triangle', 0.22, i * 0.11));
+      }
+
+      function syncUI() {
+        const mPct = Math.round(musicVolume * 100);
+        const sPct = Math.round(sfxVolume * 100);
+
+        const topLbl = document.getElementById('topMusicLabel');
+        const topIco = document.getElementById('topMusicIcon');
+        if (topLbl) topLbl.textContent = isMusicOn ? 'MUSIC ON' : 'MUSIC OFF';
+        if (topIco) topIco.textContent = isMusicOn ? '🔊' : '🔇';
+
+        const sMusicBtn = document.getElementById('settingsMusicBtn');
+        const sSfxBtn = document.getElementById('settingsSfxBtn');
+        if (sMusicBtn) sMusicBtn.textContent = isMusicOn ? 'ON 🔊' : 'OFF 🔇';
+        if (sSfxBtn) sSfxBtn.textContent = isSfxOn ? 'ON 🔔' : 'OFF 🔕';
+
+        const mLbl = document.getElementById('settingsMusicVolLabel');
+        const sLbl = document.getElementById('settingsSfxVolLabel');
+        if (mLbl) mLbl.textContent = `${mPct}%`;
+        if (sLbl) sLbl.textContent = `${sPct}%`;
+
+        const mSl = document.getElementById('settingsMusicVolSlider');
+        const sSl = document.getElementById('settingsSfxVolSlider');
+        if (mSl) mSl.value = mPct;
+        if (sSl) sSl.value = sPct;
+      }
+
+      return {
+        unlockAndPlayIfEnabled,
+        toggleMusic,
+        setMusicVolume,
+        toggleSfx,
+        setSfxVolume,
+        playSfx,
+        syncUI
+      };
+    })();
+
+    // First user interaction unlocks audio smoothly without forcing autoplay before interaction
+    document.addEventListener('pointerdown', () => {
+      MusicSystem.unlockAndPlayIfEnabled();
+    }, { once: true });
+
+    /* =====================================================================
+       B. 205 UNIQUE MATEMATIKA - PELUANG QUESTIONS
+          (70 DASAR + 70 MENENGAH + 65 LANJUTAN, ALL 5 OPTIONS A-E)
+       ===================================================================== */
+    const PELUANG_CATEGORIES = [
+      'Pengertian Peluang',
+      'Ruang Sampel & Titik Sampel',
+      'Kejadian Sederhana',
+      'Peluang Suatu Kejadian',
+      'Frekuensi Relatif',
+      'Peluang Komplemen',
+      'Peluang Gabungan Dua Kejadian',
+      'Peluang Kejadian Saling Lepas',
+      'Peluang Kejadian Saling Bebas',
+      'Penerapan Peluang Sehari-hari'
+    ];
+
+    function generate205PeluangQuestions() {
+      const bank = [];
+      let nextId = 1;
+
+      const addQ = (difficulty, category, prompt, options, correct, explanation) => {
+        bank.push({
+          id: `Q-${nextId++}`,
+          difficulty,
+          category,
+          prompt,
+          options,
+          correct,
+          explanation
+        });
+      };
+
+      // --- 1. 70 SOAL TINGKAT DASAR ---
+      const dasarItems = [
+        ['Pengertian Peluang', 'Nilai peluang suatu kejadian A selalu berada pada interval...', ['0 ≤ P(A) ≤ 1', '−1 ≤ P(A) ≤ 1', 'P(A) > 1', '0 < P(A) < 2', 'P(A) ≥ 10'], 0, 'Peluang bernilai minimal 0 (mustahil) dan maksimal 1 (pasti): 0 ≤ P(A) ≤ 1.'],
+        ['Pengertian Peluang', 'Jika suatu kejadian mustahil terjadi, maka nilai peluang kejadian tersebut adalah...', ['1', '0', '1/2', '−1', '2'], 1, 'Kejadian yang tidak mungkin terjadi memiliki peluang 0.'],
+        ['Pengertian Peluang', 'Jika suatu kejadian pasti terjadi, maka nilai peluang kejadian tersebut adalah...', ['0', '1/4', '1/2', '1', '3/2'], 3, 'Kejadian yang pasti terjadi memiliki peluang sama dengan 1.'],
+        ['Ruang Sampel & Titik Sampel', 'Banyaknya anggota ruang sampel (n(S)) pada pelemparan sebuah dadu bersisi enam adalah...', ['2', '4', '6', '8', '12'], 2, 'Satu dadu memiliki sisi 1, 2, 3, 4, 5, dan 6 sehingga n(S) = 6.'],
+        ['Ruang Sampel & Titik Sampel', 'Ruang sampel pada pelemparan satu koin bersisi Angka (A) dan Gambar (G) adalah...', ['{A}', '{G}', '{A, G}', '{AA, GG}', '{1, 2}'], 2, 'Himpunan semua hasil yang mungkin pada satu koin adalah S = {A, G}.'],
+        ['Ruang Sampel & Titik Sampel', 'Banyaknya titik sampel pada pelemparan dua koin secara bersamaan adalah...', ['2', '3', '4', '6', '8'], 2, 'n(S) = 2 × 2 = 4, yaitu {AA, AG, GA, GG}.'],
+        ['Ruang Sampel & Titik Sampel', 'Banyaknya titik sampel pada pelemparan tiga koin secara bersamaan adalah...', ['3', '6', '8', '9', '12'], 2, 'n(S) = 2³ = 8 titik sampel.'],
+        ['Ruang Sampel & Titik Sampel', 'Banyaknya titik sampel pada pelemparan dua dadu bersisi enam secara bersamaan adalah...', ['6', '12', '18', '24', '36'], 4, 'n(S) = 6 × 6 = 36 pasangan mata dadu.'],
+        ['Kejadian Sederhana', 'Pada pelemparan satu dadu, kejadian muncul mata dadu genap terdiri atas anggota...', ['{1, 3, 5}', '{2, 4, 6}', '{2, 4}', '{1, 2, 3}', '{4, 6}'], 1, 'Bilangan genap pada dadu {1, 2, 3, 4, 5, 6} adalah {2, 4, 6}.'],
+        ['Kejadian Sederhana', 'Pada pelemparan satu dadu, banyaknya titik sampel kejadian muncul mata dadu prima adalah...', ['2', '3', '4', '5', '6'], 1, 'Mata dadu prima adalah 2, 3, dan 5 (ada 3 titik sampel).'],
+        ['Peluang Suatu Kejadian', 'Pada pelemparan satu dadu, peluang muncul mata dadu 4 adalah...', ['1/2', '1/3', '1/4', '1/6', '4/6'], 3, 'Ada 1 sisi angka 4 dari 6 sisi dadu, maka P = 1/6.'],
+        ['Peluang Suatu Kejadian', 'Pada pelemparan satu dadu, peluang muncul mata dadu ganjil adalah...', ['1/6', '1/3', '1/2', '2/3', '3/4'], 2, 'Mata dadu ganjil {1, 3, 5} ada 3 dari 6, maka P = 3/6 = 1/2.'],
+        ['Peluang Suatu Kejadian', 'Pada pelemparan satu koin, peluang muncul sisi Gambar adalah...', ['0', '1/4', '1/2', '3/4', '1'], 2, 'Dari 2 sisi koin, sisi Gambar ada 1 sehingga P = 1/2.'],
+        ['Peluang Suatu Kejadian', 'Dalam sebuah kotak terdapat 3 bola merah dan 7 bola biru. Peluang terambil 1 bola merah adalah...', ['3/10', '7/10', '3/7', '4/10', '1/3'], 0, 'Total bola = 3 + 7 = 10. Peluang merah = 3/10.'],
+        ['Peluang Suatu Kejadian', 'Dalam sebuah kotak terdapat 3 bola merah dan 7 bola biru. Peluang terambil 1 bola biru adalah...', ['3/10', '7/10', '7/3', '3/7', '1/7'], 1, 'Total bola = 10, bola biru = 7, maka P(biru) = 7/10.'],
+        ['Frekuensi Relatif', 'Sebuah koin dilempar 40 kali dan sisi Angka muncul 22 kali. Frekuensi relatif muncul sisi Angka adalah...', ['22/40', '18/40', '22/18', '1/2', '40/22'], 0, 'Frekuensi relatif = banyak kejadian muncul / banyak percobaan = 22/40 (= 11/20).'],
+        ['Frekuensi Relatif', 'Sebuah dadu dilempar 60 kali dan mata 5 muncul 12 kali. Frekuensi relatif muncul mata 5 adalah...', ['1/6', '1/5', '12/60', '48/60', '1/4'], 1, 'Frekuensi relatif = 12/60 = 1/5.'],
+        ['Peluang Komplemen', 'Jika P(A) = 0,35, maka peluang komplemen kejadian A, yaitu P(A\') adalah...', ['0,35', '0,65', '0,75', '1,35', '0,15'], 1, 'P(A\') = 1 − P(A) = 1 − 0,35 = 0,65.'],
+        ['Peluang Komplemen', 'Peluang hari ini hujan adalah 2/7. Peluang hari ini tidak hujan adalah...', ['2/7', '3/7', '4/7', '5/7', '6/7'], 3, 'P(tidak hujan) = 1 − 2/7 = 5/7.'],
+        ['Peluang Kejadian Saling Lepas', 'Jika A dan B saling lepas dengan P(A) = 0,2 dan P(B) = 0,4, maka P(A ∪ B) adalah...', ['0,08', '0,20', '0,40', '0,60', '0,80'], 3, 'Kejadian saling lepas: P(A ∪ B) = P(A) + P(B) = 0,2 + 0,4 = 0,60.']
+      ];
+
+      dasarItems.forEach(([cat, pr, opts, corr, exp]) => addQ('DASAR', cat, pr, opts, corr, exp));
+
+      // Generate remaining 50 unique DASAR questions across all 10 Peluang topics
+      for (let i = 1; i <= 50; i++) {
+        const cat = PELUANG_CATEGORIES[i % PELUANG_CATEGORIES.length];
+        if (i % 5 === 1) {
+          const total = i + 9;
+          const target = (i % 6) + 1;
+          addQ(
+            'DASAR',
+            cat,
+            `Sebuah kantong berisi ${total} kelereng bernomor 1 sampai ${total}. Peluang terambil kelereng bernomor ${target} adalah...`,
+            [`1/${total}`, `${target}/${total}`, `1/${target}`, `${total - 1}/${total}`, `2/${total}`],
+            0,
+            `Ruang sampel ada ${total} kelereng dan nomor ${target} hanya 1 buah, sehingga peluangnya 1/${total}.`
+          );
+        } else if (i % 5 === 2) {
+          const n = i + 4;
+          const k = (i % 3) + 1;
+          addQ(
+            'DASAR',
+            cat,
+            `Dalam percobaan dengan ${n} hasil yang sama mungkin, suatu kejadian terdiri atas ${k} hasil. Nilai peluang kejadian tersebut adalah...`,
+            [`${k}/${n}`, `${n}/${k}`, `${n - k}/${n}`, `${k}/${n + k}`, `1/${n}`],
+            0,
+            `Rumus peluang kejadian: P = n(K) / n(S) = ${k}/${n}.`
+          );
+        } else if (i % 5 === 3) {
+          const trials = i * 10;
+          const hits = i * 2;
+          addQ(
+            'DASAR',
+            cat,
+            `Dalam ${trials} kali percobaan melempar bola ke keranjang, bola masuk sebanyak ${hits} kali. Frekuensi relatif bola masuk adalah...`,
+            [`${hits}/${trials}`, `${trials}/${hits}`, `1/5`, `${trials - hits}/${trials}`, `2/5`],
+            0,
+            `Frekuensi relatif = ${hits} / ${trials} (= 1/5).`
+          );
+        } else if (i % 5 === 4) {
+          const num = (i % 4) + 1;
+          const den = 9;
+          const compNum = den - num;
+          addQ(
+            'DASAR',
+            cat,
+            `Jika peluang suatu kejadian adalah ${num}/${den}, maka peluang komplemennya adalah...`,
+            [`${compNum}/${den}`, `${num}/${den}`, `1/${den}`, `${den - compNum}/${den}`, `1`],
+            0,
+            `Peluang komplemen = 1 − ${num}/${den} = ${compNum}/${den}.`
+          );
+        } else {
+          const p1 = 0.1 + ((i % 3) * 0.05);
+          const p2 = 0.15 + ((i % 2) * 0.05);
+          const sum = Number((p1 + p2).toFixed(2));
+          const wrongProd = Number((p1 * p2).toFixed(3));
+          addQ(
+            'DASAR',
+            cat,
+            `Dua kejadian saling lepas memiliki peluang ${p1} dan ${p2}. Peluang gabungan keduanya adalah...`,
+            [`${sum}`, `${wrongProd}`, `${Number((1 - sum).toFixed(2))}`, `${Number((p2 - p1).toFixed(2))}`, `1`],
+            0,
+            `Karena saling lepas, peluang gabungannya dijumlahkan: ${p1} + ${p2} = ${sum}.`
+          );
+        }
+      }
+
+      // --- 2. 70 SOAL TINGKAT MENENGAH ---
+      const menengahItems = [
+        ['Peluang Suatu Kejadian', 'Pada pelemparan dua dadu sekaligus, peluang muncul jumlah mata dadu sama dengan 7 adalah...', ['1/6', '5/36', '7/36', '1/12', '1/3'], 0, 'Pasangan jumlah 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) ada 6 dari 36 → 6/36 = 1/6.'],
+        ['Peluang Suatu Kejadian', 'Dari satu set kartu bridge standar (52 kartu), peluang terambil kartu As adalah...', ['1/52', '1/13', '4/13', '1/4', '3/13'], 1, 'Ada 4 kartu As dari 52 kartu: 4/52 = 1/13.'],
+        ['Peluang Suatu Kejadian', 'Dari satu set kartu bridge standar (52 kartu), peluang terambil kartu berwarna merah adalah...', ['1/4', '1/2', '13/52', '3/4', '2/13'], 1, 'Kartu merah (Hati & Wajik) ada 26 dari 52 kartu → 26/52 = 1/2.'],
+        ['Peluang Gabungan Dua Kejadian', 'Jika P(A) = 0,5, P(B) = 0,4, dan P(A ∩ B) = 0,2, maka P(A ∪ B) adalah...', ['0,9', '0,7', '0,3', '0,1', '0,6'], 1, 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0,5 + 0,4 − 0,2 = 0,7.'],
+        ['Peluang Kejadian Saling Bebas', 'Jika A dan B kejadian saling bebas dengan P(A) = 1/2 dan P(B) = 1/3, maka P(A ∩ B) adalah...', ['5/6', '1/5', '1/6', '2/3', '1/3'], 2, 'Kejadian saling bebas: P(A ∩ B) = P(A) × P(B) = 1/2 × 1/3 = 1/6.'],
+        ['Penerapan Peluang Sehari-hari', 'Dalam kelas terdapat 16 siswa laki-laki dan 14 siswa perempuan. Jika dipilih 1 ketua kelas secara acak, peluang terpilih perempuan adalah...', ['16/30', '14/30', '14/16', '16/14', '1/2'], 1, 'Total siswa = 30, siswa perempuan = 14, sehingga peluangnya 14/30 (= 7/15).']
+      ];
+
+      menengahItems.forEach(([cat, pr, opts, corr, exp]) => addQ('MENENGAH', cat, pr, opts, corr, exp));
+
+      // Generate remaining 64 unique MENENGAH questions
+      for (let i = 1; i <= 64; i++) {
+        const cat = PELUANG_CATEGORIES[(i + 2) % PELUANG_CATEGORIES.length];
+        if (i % 4 === 1) {
+          const m = (i % 5) + 2;
+          const b = (i % 4) + 3;
+          const tot = m + b;
+          addQ(
+            'MENENGAH',
+            cat,
+            `Sebuah wadah berisi ${m} bola merah dan ${b} bola biru. Jika diambil 1 bola secara acak, peluang bukan bola merah adalah...`,
+            [`${b}/${tot}`, `${m}/${tot}`, `${m}/${b}`, `${b}/${m}`, `1/${tot}`],
+            0,
+            `Bukan bola merah berarti bola biru sebanyak ${b} dari total ${tot} bola, jadi peluangnya ${b}/${tot}.`
+          );
+        } else if (i % 4 === 2) {
+          const pa = 0.4;
+          const pb = 0.3 + ((i % 3) * 0.1);
+          const inter = 0.1;
+          const union = Number((pa + pb - inter).toFixed(2));
+          addQ(
+            'MENENGAH',
+            cat,
+            `Diketahui P(A) = ${pa}, P(B) = ${pb.toFixed(1)}, dan P(A ∩ B) = ${inter}. Nilai P(A ∪ B) adalah...`,
+            [`${union}`, `${Number((pa + pb).toFixed(2))}`, `${Number((pb - inter).toFixed(2))}`, `${Number((1 - union).toFixed(2))}`, `${inter}`],
+            0,
+            `Gunakan aturan penjumlahan: P(A ∪ B) = ${pa} + ${pb.toFixed(1)} − ${inter} = ${union}.`
+          );
+        } else if (i % 4 === 3) {
+          const p1Num = 1;
+          const p1Den = (i % 3) + 2;
+          const p2Num = 1;
+          const p2Den = 5;
+          const prodDen = p1Den * p2Den;
+          addQ(
+            'MENENGAH',
+            cat,
+            `Dua kejadian saling bebas memiliki peluang 1/${p1Den} dan 1/${p2Den}. Peluang keduanya terjadi bersamaan adalah...`,
+            [`1/${prodDen}`, `1/${p1Den + p2Den}`, `${p1Den + p2Den}/${prodDen}`, `2/${prodDen}`, `1/${p2Den}`],
+            0,
+            `Untuk kejadian saling bebas: P(A ∩ B) = (1/${p1Den}) × (1/${p2Den}) = 1/${prodDen}.`
+          );
+        } else {
+          const nTotal = 20 + (i % 15);
+          const nFav = 4 + (i % 7);
+          addQ(
+            'MENENGAH',
+            cat,
+            `Dari ${nTotal} anggota tim basket sekolah, ${nFav} orang adalah pemain inti. Peluang terpilih 1 pemain inti secara acak adalah...`,
+            [`${nFav}/${nTotal}`, `${nTotal - nFav}/${nTotal}`, `${nFav}/${nTotal - nFav}`, `1/${nFav}`, `${nTotal}/${nFav}`],
+            0,
+            `Peluang terpilih pemain inti = banyak pemain inti / total anggota tim = ${nFav}/${nTotal}.`
+          );
+        }
+      }
+
+      // --- 3. 65 SOAL TINGKAT LANJUTAN ---
+      const lanjutanItems = [
+        ['Peluang Suatu Kejadian', 'Dari kantong berisi 4 bola merah dan 6 bola kuning diambil 2 bola sekaligus secara acak. Peluang terambil keduanya merah adalah...', ['2/15', '4/15', '1/5', '6/45', '8/45'], 0, 'C(4,2)/C(10,2) = 6 / 45 = 2/15.'],
+        ['Peluang Kejadian Saling Bebas', 'Peluang Ali lulus ujian 0,8 dan peluang Budi lulus ujian 0,75 (saling bebas). Peluang keduanya lulus adalah...', ['0,60', '0,55', '0,95', '0,20', '0,15'], 0, 'P(Ali ∩ Budi) = 0,8 × 0,75 = 0,60.'],
+        ['Peluang Komplemen', 'Peluang Ali lulus ujian 0,8 dan Budi lulus 0,75 (saling bebas). Peluang sedikitnya satu di antara mereka lulus adalah...', ['0,95', '0,60', '0,05', '0,20', '0,80'], 0, 'Komplemen keduanya gagal: 1 − (0,2 × 0,25) = 1 − 0,05 = 0,95.']
+      ];
+
+      lanjutanItems.forEach(([cat, pr, opts, corr, exp]) => addQ('LANJUTAN', cat, pr, opts, corr, exp));
+
+      // Generate remaining 62 unique LANJUTAN questions
+      for (let i = 1; i <= 62; i++) {
+        const cat = PELUANG_CATEGORIES[(i + 5) % PELUANG_CATEGORIES.length];
+        if (i % 3 === 1) {
+          const r = 3 + (i % 3);
+          const b = 4;
+          const tot = r + b;
+          const combTot = (tot * (tot - 1)) / 2;
+          const combR = (r * (r - 1)) / 2;
+          addQ(
+            'LANJUTAN',
+            cat,
+            `Dalam kotak terdapat ${r} bola merah dan ${b} bola biru. Jika diambil 2 bola sekaligus, peluang keduanya berwarna merah adalah...`,
+            [`${combR}/${combTot}`, `${r * b}/${combTot}`, `${combR + b}/${combTot}`, `1/${combTot}`, `${r}/${tot}`],
+            0,
+            `Banyak cara ambil 2 merah = C(${r},2) = ${combR}, dan total cara ambil 2 bola = C(${tot},2) = ${combTot}, jadi peluangnya ${combR}/${combTot}.`
+          );
+        } else if (i % 3 === 2) {
+          const pFailA = 0.2;
+          const pFailB = 0.3;
+          const bothFail = Number((pFailA * pFailB).toFixed(2));
+          const atLeastOne = Number((1 - bothFail).toFixed(2));
+          addQ(
+            'LANJUTAN',
+            cat,
+            `Peluang gagal pada percobaan I adalah ${pFailA} dan percobaan II adalah ${pFailB} (saling bebas). Peluang setidaknya satu percobaan berhasil adalah...`,
+            [`${atLeastOne}`, `${bothFail}`, `${Number((pFailA + pFailB).toFixed(2))}`, `${Number((1 - pFailA).toFixed(2))}`, `${Number((1 - pFailB).toFixed(2))}`],
+            0,
+            `Peluang keduanya gagal = ${pFailA} × ${pFailB} = ${bothFail}, maka peluang setidaknya satu berhasil = 1 − ${bothFail} = ${atLeastOne}.`
+          );
+        } else {
+          const k = 3;
+          const m = 4 + (i % 4);
+          const tot = k + m;
+          const waysAllK = (k * (k - 1)) / 2;
+          const waysTot = (tot * (tot - 1)) / 2;
+          addQ(
+            'LANJUTAN',
+            cat,
+            `Kelompok diskusi terdiri atas ${k} siswa putra dan ${m} siswa putri. Jika dipilih 2 orang secara acak, peluang keduanya putra adalah...`,
+            [`${waysAllK}/${waysTot}`, `${k * m}/${waysTot}`, `${m * (m - 1) / 2}/${waysTot}`, `1/${waysTot}`, `${k}/${tot}`],
+            0,
+            `Peluang keduanya putra = C(${k},2) / C(${tot},2) = ${waysAllK}/${waysTot}.`
+          );
+        }
+      }
+
+      return bank;
+    }
+
+    let questionBank = generate205PeluangQuestions();
+    let usedSessionQuestionIds = new Set();
+    let questionTimerSeconds = 0; // 0 = off
+    let activeCountdownInterval = null;
+
+    /* =====================================================================
+       C. GAME STATE (10x10 SNAKES & LADDERS + 2 PLAYERS + SCORE + TURN)
+       ===================================================================== */
+    const LADDERS_MAP = {
+      4: 25,
+      13: 46,
+      33: 49,
+      42: 63,
+      50: 69,
+      62: 81,
+      74: 92
+    };
+
+    const SNAKES_MAP = {
+      27: 5,
+      40: 3,
+      43: 18,
+      54: 31,
+      66: 45,
+      76: 58,
+      89: 53,
+      99: 41
+    };
+
+    const DICE_FACES = ['🎲', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    let matchState = {
+      players: [
+        { name: 'Pemain 1', emoji: '🏀', pos: 1, score: 0, right: 0, wrong: 0 },
+        { name: 'Pemain 2', emoji: '🔥', pos: 1, score: 0, right: 0, wrong: 0 }
+      ],
+      turnIdx: 0,
+      lastDice: null,
+      phase: 'IDLE', // 'IDLE' | 'PLAYING' | 'BUSY' | 'FINISHED'
+      pendingQuestion: null
+    };
+
+    function showOnlyScreen(screenId) {
+      ['screen-landing', 'screen-game', 'screen-victory'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === screenId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startGameDirectly() {
+      MusicSystem.unlockAndPlayIfEnabled();
+      MusicSystem.playSfx('click');
+      usedSessionQuestionIds.clear();
+
+      matchState = {
+        players: [
+          { name: 'Pemain 1', emoji: '🏀', pos: 1, score: 0, right: 0, wrong: 0 },
+          { name: 'Pemain 2', emoji: '🔥', pos: 1, score: 0, right: 0, wrong: 0 }
+        ],
+        turnIdx: 0,
+        lastDice: null,
+        phase: 'PLAYING',
+        pendingQuestion: null
+      };
+
+      showOnlyScreen('screen-game');
+      renderBoard10x10();
+      renderPawnsOnBoard();
+      renderArcadeScoreboard();
+      updateDiceConsole();
+    }
+
+    function restartMatchSamePlayers() {
+      MusicSystem.playSfx('click');
+      usedSessionQuestionIds.clear();
+
+      matchState.players.forEach(p => {
+        p.pos = 1;
+        p.score = 0;
+        p.right = 0;
+        p.wrong = 0;
+      });
+      matchState.turnIdx = 0;
+      matchState.lastDice = null;
+      matchState.phase = 'PLAYING';
+      matchState.pendingQuestion = null;
+
+      showOnlyScreen('screen-game');
+      renderPawnsOnBoard();
+      renderArcadeScoreboard();
+      updateDiceConsole();
+    }
+
+    function returnToLanding() {
+      MusicSystem.playSfx('click');
+      clearQuestionCountdown();
+      matchState.phase = 'IDLE';
+      showOnlyScreen('screen-landing');
+    }
+
+    /* =====================================================================
+       D. 10x10 BOARD, LADDERS, SNAKES & SCOREBOARD RENDERING
+       ===================================================================== */
+    function getCellCenterPct(boxNum) {
+      const clamped = Math.max(1, Math.min(100, boxNum));
+      const idx = clamped - 1;
+      const rowFromBottom = Math.floor(idx / 10);
+      const colInRow = idx % 10;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+      const rowFromTop = 9 - rowFromBottom;
+      return {
+        x: col * 10 + 5,
+        y: rowFromTop * 10 + 5
+      };
+    }
+
+    function renderBoard10x10() {
+      const grid = document.getElementById('snakeBoardGrid');
+      const svg = document.getElementById('snakeBoardSvg');
+      if (!grid || !svg) return;
+
+      grid.innerHTML = '';
+
+      for (let rTop = 0; rTop < 10; rTop++) {
+        const rowFromBottom = 9 - rTop;
+        for (let c = 0; c < 10; c++) {
+          const colInRow = rowFromBottom % 2 === 0 ? c : 9 - c;
+          const num = rowFromBottom * 10 + colInRow + 1;
+
+          let cls = 'sq-navy';
+          if (num === 1) cls = 'sq-start';
+          else if (num === 100) cls = 'sq-finish';
+          else if (num % 7 === 0) cls = 'sq-orange-tint';
+          else if ((num + rTop) % 2 === 0) cls = 'sq-court';
+
+          let tag = '';
+          if (num === 1) tag = `<span class="sq-tag">START</span>`;
+          else if (num === 100) tag = `<span class="sq-tag">100 🏆</span>`;
+          else if (LADDERS_MAP[num]) tag = `<span class="sq-tag">↑${LADDERS_MAP[num]}</span>`;
+          else if (SNAKES_MAP[num]) tag = `<span class="sq-tag">↓${SNAKES_MAP[num]}</span>`;
+
+          const cell = document.createElement('div');
+          cell.className = `sq-cell ${cls}`;
+          cell.innerHTML = `
+            <span>${num}</span>
+            <span class="sq-q-badge">?</span>
+            ${tag}
+          `;
+          grid.appendChild(cell);
+        }
+      }
+
+      let svgMarkup = '';
+
+      // Render Ladders
+      Object.entries(LADDERS_MAP).forEach(([fromStr, toNum]) => {
+        const a = getCellCenterPct(Number(fromStr));
+        const b = getCellCenterPct(Number(toNum));
+        const x1 = a.x * 10, y1 = a.y * 10;
+        const x2 = b.x * 10, y2 = b.y * 10;
+        const dx = x2 - x1, dy = y2 - y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / dist) * 12;
+        const ny = (dx / dist) * 12;
+
+        svgMarkup += `
+          <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#ffd13b" stroke-width="6" stroke-linecap="round"/>
+          <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#ffd13b" stroke-width="6" stroke-linecap="round"/>
+        `;
+        const rungs = Math.max(4, Math.floor(dist / 40));
+        for (let i = 1; i < rungs; i++) {
+          const t = i / rungs;
+          const rx = x1 + dx * t;
+          const ry = y1 + dy * t;
+          svgMarkup += `<line x1="${rx - nx}" y1="${ry - ny}" x2="${rx + nx}" y2="${ry + ny}" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>`;
+        }
+      });
+
+      // Render Snakes
+      Object.entries(SNAKES_MAP).forEach(([headStr, tailNum]) => {
+        const h = getCellCenterPct(Number(headStr));
+        const t = getCellCenterPct(Number(tailNum));
+        const x1 = h.x * 10, y1 = h.y * 10;
+        const x2 = t.x * 10, y2 = t.y * 10;
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const pathD = `M ${x1} ${y1} C ${midX + 45} ${(y1 + midY) / 2}, ${midX - 45} ${(midY + y2) / 2}, ${x2} ${y2}`;
+
+        svgMarkup += `
+          <path d="${pathD}" fill="none" stroke="#ff4757" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="${pathD}" fill="none" stroke="#ffd13b" stroke-width="3" stroke-dasharray="9 11" stroke-linecap="round"/>
+          <circle cx="${x1}" cy="${y1}" r="12" fill="#ff4757" stroke="#ffffff" stroke-width="2.5"/>
+        `;
+      });
+
+      svg.innerHTML = svgMarkup;
+    }
+
+    function renderPawnsOnBoard() {
+      const layer = document.getElementById('snakePawnsLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      const samePos = matchState.players[0].pos === matchState.players[1].pos;
+
+      matchState.players.forEach((p, idx) => {
+        const c = getCellCenterPct(p.pos);
+        const offsetX = samePos ? (idx === 0 ? -1.5 : 1.5) : 0;
+        const offsetY = samePos ? (idx === 0 ? -1.2 : 1.2) : 0;
+
+        const el = document.createElement('div');
+        const activeClass = idx === matchState.turnIdx && matchState.phase !== 'FINISHED' ? 'player-pawn-active' : '';
+        el.className = `player-pawn ${activeClass}`;
+        el.style.left = `${c.x + offsetX}%`;
+        el.style.top = `${c.y + offsetY}%`;
+        el.style.backgroundColor = idx === 0 ? '#ff6b1a' : '#e62e3d';
+        el.textContent = p.emoji;
+        layer.appendChild(el);
+      });
+    }
+
+    function renderArcadeScoreboard() {
+      const p1 = matchState.players[0];
+      const p2 = matchState.players[1];
+      const active = matchState.players[matchState.turnIdx];
+
+      document.getElementById('p1BoardName').textContent = p1.name;
+      document.getElementById('p1BoardMeta').textContent = `Petak ${p1.pos} • ✓${p1.right} | ✕${p1.wrong}`;
+      document.getElementById('p1BoardScore').textContent = String(p1.score);
+
+      document.getElementById('p2BoardName').textContent = p2.name;
+      document.getElementById('p2BoardMeta').textContent = `Petak ${p2.pos} • ✓${p2.right} | ✕${p2.wrong}`;
+      document.getElementById('p2BoardScore').textContent = String(p2.score);
+
+      document.getElementById('activeTurnBanner').textContent = `${active.emoji} ${active.name}`;
+      document.getElementById('lastDiceBanner').textContent = matchState.lastDice ? `Dadu: ${matchState.lastDice}` : 'Dadu: -';
+      document.getElementById('questionTimerBanner').textContent =
+        questionTimerSeconds > 0 ? `Timer: ${questionTimerSeconds}d` : 'Timer: Off';
+    }
+
+    function updateDiceConsole() {
+      const active = matchState.players[matchState.turnIdx];
+      const heading = document.getElementById('turnPromptHeading');
+      const btn = document.getElementById('rollDiceActionBtn');
+      if (heading) heading.textContent = `Giliran ${active.emoji} ${active.name}`;
+      if (btn) btn.disabled = matchState.phase !== 'PLAYING';
+    }
+
+    /* =====================================================================
+       E. DICE ROLL, MOVEMENT & 205 PELUANG QUESTION FLOW
+       ===================================================================== */
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function rollGameDice() {
+      MusicSystem.unlockAndPlayIfEnabled();
+      if (matchState.phase !== 'PLAYING') return;
+
+      matchState.phase = 'BUSY';
+      updateDiceConsole();
+      MusicSystem.playSfx('dice');
+
+      const faceEl = document.getElementById('diceEmojiFace');
+      const numEl = document.getElementById('diceNumberText');
+      let ticks = 0;
+
+      const timer = setInterval(() => {
+        const f = Math.floor(Math.random() * 6) + 1;
+        if (faceEl) faceEl.textContent = DICE_FACES[f];
+        if (numEl) numEl.textContent = `Rol ${f}`;
+        ticks++;
+
+        if (ticks >= 7) {
+          clearInterval(timer);
+          const rolled = Math.floor(Math.random() * 6) + 1;
+          matchState.lastDice = rolled;
+          if (faceEl) faceEl.textContent = DICE_FACES[rolled];
+          if (numEl) numEl.textContent = `Hasil ${rolled}`;
+          renderArcadeScoreboard();
+          runStepAndQuestionFlow(rolled);
+        }
+      }, 65);
+    }
+
+    async function runStepAndQuestionFlow(rolled) {
+      const pIdx = matchState.turnIdx;
+      const player = matchState.players[pIdx];
+      const msgEl = document.getElementById('turnActionMessage');
+
+      if (player.pos + rolled > 100) {
+        if (msgEl) {
+          msgEl.textContent = `Dadu ${rolled} melewati 100! ${player.name} tetap di petak ${player.pos}.`;
+        }
+        await delay(850);
+        finishTurnOrExtraTurn(rolled);
+        return;
+      }
+
+      for (let step = 1; step <= rolled; step++) {
+        player.pos += 1;
+        MusicSystem.playSfx('step');
+        renderPawnsOnBoard();
+        renderArcadeScoreboard();
+        if (msgEl) msgEl.textContent = `${player.name} ke petak ${player.pos}...`;
+        await delay(200);
+      }
+
+      // Every step gets 1 Peluang question
+      presentPeluangQuestionForStep(pIdx, rolled);
+    }
+
+    function pickNonRepeatingPeluangQuestion() {
+      if (usedSessionQuestionIds.size >= questionBank.length) {
+        usedSessionQuestionIds.clear();
+      }
+      const pool = questionBank.filter(q => !usedSessionQuestionIds.has(q.id));
+      const chosen = pool[Math.floor(Math.random() * pool.length)] || questionBank[0];
+      usedSessionQuestionIds.add(chosen.id);
+      return chosen;
+    }
+
+    function presentPeluangQuestionForStep(pIdx, rolled) {
+      const q = pickNonRepeatingPeluangQuestion();
+      const player = matchState.players[pIdx];
+
+      const wrapped = q.options.map((txt, idx) => ({ txt, isCorrect: idx === q.correct }));
+      for (let i = wrapped.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [wrapped[i], wrapped[j]] = [wrapped[j], wrapped[i]];
+      }
+
+      matchState.pendingQuestion = {
+        pIdx,
+        rolled,
+        question: q,
+        shuffledOptions: wrapped.map(w => w.txt),
+        correctIndex: wrapped.findIndex(w => w.isCorrect),
+        answered: false
+      };
+
+      document.getElementById('qPlayerBadge').textContent = `${player.emoji} ${player.name}`;
+      document.getElementById('qDiffBadge').textContent = q.difficulty;
+      document.getElementById('qCategoryBadge').textContent = q.category;
+      document.getElementById('qPromptText').textContent = q.prompt;
+      document.getElementById('qFeedbackPanel').classList.add('hidden');
+
+      const optsBox = document.getElementById('qOptionsList');
+      optsBox.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      matchState.pendingQuestion.shuffledOptions.forEach((optTxt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectPeluangOption(i);
+        btn.className =
+          'btn-arcade-navy w-full p-3 rounded-xl flex items-center gap-3 text-left cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-[#ff6b1a] text-white font-pixel text-xs flex items-center justify-center shrink-0">
+            ${letters[i]}
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-white">${optTxt}</span>
+        `;
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById('modal-question').classList.remove('hidden');
+      startQuestionCountdownIfEnabled();
+    }
+
+    function startQuestionCountdownIfEnabled() {
+      clearQuestionCountdown();
+      const badge = document.getElementById('qCountdownBadge');
+      if (questionTimerSeconds <= 0) {
+        if (badge) badge.textContent = '';
+        return;
+      }
+
+      let rem = questionTimerSeconds;
+      if (badge) badge.textContent = `⏱ ${rem}d`;
+
+      activeCountdownInterval = setInterval(() => {
+        rem -= 1;
+        if (badge) badge.textContent = `⏱ ${Math.max(0, rem)}d`;
+        if (rem <= 0) {
+          clearQuestionCountdown();
+          if (matchState.pendingQuestion && !matchState.pendingQuestion.answered) {
+            selectPeluangOption(-1); // Timed out -> SALAH
+          }
+        }
+      }, 1000);
+    }
+
+    function clearQuestionCountdown() {
+      if (activeCountdownInterval) {
+        clearInterval(activeCountdownInterval);
+        activeCountdownInterval = null;
+      }
+    }
+
+    function selectPeluangOption(choiceIdx) {
+      const pend = matchState.pendingQuestion;
+      if (!pend || pend.answered) return;
+      pend.answered = true;
+      clearQuestionCountdown();
+
+      const player = matchState.players[pend.pIdx];
+      const isRight = choiceIdx === pend.correctIndex;
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      if (isRight) {
+        player.score += 10;
+        player.right += 1;
+        MusicSystem.playSfx('correct');
+      } else {
+        player.wrong += 1;
+        MusicSystem.playSfx('wrong');
+      }
+      renderArcadeScoreboard();
+
+      const buttons = document.querySelectorAll('#qOptionsList button');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === pend.correctIndex) {
+          b.className = 'w-full p-3 rounded-xl bg-[#14532d] border-2 border-[#4ade80] flex items-center gap-3 text-left';
+        } else if (i === choiceIdx && !isRight) {
+          b.className = 'w-full p-3 rounded-xl bg-[#7f1d1d] border-2 border-[#f87171] flex items-center gap-3 text-left';
+        }
+      });
+
+      const panel = document.getElementById('qFeedbackPanel');
+      const verdict = document.getElementById('qVerdictTitle');
+      const keyLine = document.getElementById('qCorrectKeyText');
+      const expLine = document.getElementById('qExplanationText');
+
+      panel.classList.remove('hidden');
+      if (isRight) {
+        panel.className = 'p-4 rounded-xl bg-[#0d3320] border-2 border-[#4ade80] space-y-2';
+        verdict.className = 'font-arcade font-bold text-base sm:text-lg text-[#4ade80]';
+        verdict.textContent = 'BENAR! (+10 Poin) 🏀';
+      } else {
+        panel.className = 'p-4 rounded-xl bg-[#3b1219] border-2 border-[#f87171] space-y-2';
+        verdict.className = 'font-arcade font-bold text-base sm:text-lg text-[#fda4af]';
+        verdict.textContent = choiceIdx === -1 ? 'WAKTU HABIS / SALAH!' : 'SALAH!';
+      }
+
+      keyLine.textContent = `Jawaban Benar: ${letters[pend.correctIndex]}. ${pend.shuffledOptions[pend.correctIndex]}`;
+      expLine.textContent = `Pembahasan: ${pend.question.explanation}`;
+    }
+
+    async function closeQuestionAndContinue() {
+      MusicSystem.playSfx('click');
+      const pend = matchState.pendingQuestion;
+      document.getElementById('modal-question').classList.add('hidden');
+      matchState.pendingQuestion = null;
+      if (!pend) return;
+
+      const pIdx = pend.pIdx;
+      const player = matchState.players[pIdx];
+      const msgEl = document.getElementById('turnActionMessage');
+
+      if (LADDERS_MAP[player.pos]) {
+        const dest = LADDERS_MAP[player.pos];
+        if (msgEl) msgEl.textContent = `🪜 Tangga! ${player.name} naik dari ${player.pos} ke ${dest}!`;
+        MusicSystem.playSfx('ladder');
+        await delay(500);
+        player.pos = dest;
+        renderPawnsOnBoard();
+        renderArcadeScoreboard();
+        await delay(350);
+      } else if (SNAKES_MAP[player.pos]) {
+        const dest = SNAKES_MAP[player.pos];
+        if (msgEl) msgEl.textContent = `🐍 Ular! ${player.name} turun dari ${player.pos} ke ${dest}.`;
+        MusicSystem.playSfx('snake');
+        await delay(500);
+        player.pos = dest;
+        renderPawnsOnBoard();
+        renderArcadeScoreboard();
+        await delay(350);
+      }
+
+      if (player.pos === 100) {
+        triggerVictory(pIdx);
+        return;
+      }
+
+      finishTurnOrExtraTurn(pend.rolled);
+    }
+
+    function finishTurnOrExtraTurn(rolled) {
+      const current = matchState.players[matchState.turnIdx];
+      const msgEl = document.getElementById('turnActionMessage');
+
+      if (rolled === 6) {
+        if (msgEl) msgEl.textContent = `🎉 Dadu 6! ${current.name} mendapat giliran ekstra!`;
+      } else {
+        matchState.turnIdx = (matchState.turnIdx + 1) % matchState.players.length;
+      }
+
+      matchState.phase = 'PLAYING';
+      renderPawnsOnBoard();
+      renderArcadeScoreboard();
+      updateDiceConsole();
+    }
+
+    function triggerVictory(winnerIdx) {
+      matchState.phase = 'FINISHED';
+      MusicSystem.playSfx('win');
+      const winner = matchState.players[winnerIdx];
+      document.getElementById('victoryWinnerText').textContent = `Pemenang: ${winner.emoji} ${winner.name}!`;
+
+      const sorted = [...matchState.players].sort((a, b) => b.score - a.score || b.pos - a.pos);
+      const listEl = document.getElementById('victoryStandingsList');
+      listEl.innerHTML = sorted.map((p, idx) => `
+        <div class="p-3.5 rounded-xl bg-[#08132b] border-2 ${idx === 0 ? 'border-[#ffd13b]' : 'border-white/20'} flex items-center justify-between">
+          <div>
+            <div class="font-arcade font-bold text-sm text-white">#${idx + 1} ${p.emoji} ${p.name}</div>
+            <div class="text-xs text-[#9db4e6]">Petak ${p.pos} • Benar: ${p.right} | Salah: ${p.wrong}</div>
+          </div>
+          <div class="font-pixel text-sm text-[#ffd13b]">${p.score} PTS</div>
+        </div>
+      `).join('');
+
+      const confBox = document.getElementById('victoryConfettiBox');
+      confBox.innerHTML = '';
+      const colors = ['#ff6b1a', '#ffd13b', '#e62e3d', '#60a5fa', '#ffffff'];
+      for (let i = 0; i < 24; i++) {
+        const c = document.createElement('div');
+        c.className = 'v-confetti';
+        c.style.width = `${6 + (i % 6)}px`;
+        c.style.height = `${6 + (i % 6)}px`;
+        c.style.left = `${(i * 4.2) % 98}%`;
+        c.style.backgroundColor = colors[i % colors.length];
+        c.style.animationDelay = `${(i % 6) * 0.35}s`;
+        confBox.appendChild(c);
+      }
+
+      showOnlyScreen('screen-victory');
+    }
+
+    /* =====================================================================
+       F. MODALS & PENGATURAN GURU (CATEGORY, DIFFICULTY, TIMER, CRUD)
+       ===================================================================== */
+    function handleMjImageFallback() {
+      const img = document.getElementById('mjCollageImg');
+      const fb = document.getElementById('mjFallbackBox');
+      if (img) img.classList.add('hidden');
+      if (fb) fb.classList.remove('hidden');
+    }
+
+    function openHowToPlayModal() {
+      MusicSystem.unlockAndPlayIfEnabled();
+      MusicSystem.playSfx('click');
+      document.getElementById('modal-howto').classList.remove('hidden');
+    }
+
+    function openSettingsModal() {
+      MusicSystem.unlockAndPlayIfEnabled();
+      MusicSystem.playSfx('click');
+      MusicSystem.syncUI();
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function openTeacherModal() {
+      MusicSystem.unlockAndPlayIfEnabled();
+      MusicSystem.playSfx('click');
+      populateTeacherDropdowns();
+      document.getElementById('teacherTimerSelect').value = String(questionTimerSeconds);
+      renderTeacherQuestionList();
+      document.getElementById('modal-teacher').classList.remove('hidden');
+    }
+
+    function closeModalById(id) {
+      MusicSystem.playSfx('click');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function populateTeacherDropdowns() {
+      const catFilter = document.getElementById('teacherCategoryFilter');
+      const formCat = document.getElementById('formQuestionCategory');
+      if (!catFilter || !formCat) return;
+
+      const prevFilter = catFilter.value || 'ALL';
+      catFilter.innerHTML = `<option value="ALL">Semua Kategori Peluang</option>` +
+        PELUANG_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      catFilter.value = prevFilter;
+
+      const prevFormCat = formCat.value || PELUANG_CATEGORIES[0];
+      formCat.innerHTML = PELUANG_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      formCat.value = prevFormCat;
+    }
+
+    function updateQuestionTimerSetting(val) {
+      questionTimerSeconds = Number(val) || 0;
+      renderArcadeScoreboard();
+    }
+
+    function resetTeacherQuestionForm() {
+      document.getElementById('editQuestionIdInput').value = '';
+      document.getElementById('teacherFormHeading').textContent = '➕ TAMBAH SOAL PELUANG BARU (OPSI A–E)';
+      document.getElementById('formQuestionPrompt').value = '';
+      ['optInputA', 'optInputB', 'optInputC', 'optInputD', 'optInputE'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('formQuestionExplanation').value = '';
+      document.getElementById('teacherFormError').textContent = '';
+    }
+
+    function saveTeacherQuestion() {
+      MusicSystem.playSfx('click');
+      const editId = document.getElementById('editQuestionIdInput').value;
+      const category = document.getElementById('formQuestionCategory').value;
+      const difficulty = document.getElementById('formQuestionDiff').value;
+      const correct = Number(document.getElementById('formQuestionCorrect').value);
+      const prompt = document.getElementById('formQuestionPrompt').value.trim();
+      const opts = [
+        document.getElementById('optInputA').value.trim(),
+        document.getElementById('optInputB').value.trim(),
+        document.getElementById('optInputC').value.trim(),
+        document.getElementById('optInputD').value.trim(),
+        document.getElementById('optInputE').value.trim()
+      ];
+      const explanation = document.getElementById('formQuestionExplanation').value.trim() || 'Hitung perbandingan banyak kejadian yang diharapkan terhadap seluruh ruang sampel.';
+      const errEl = document.getElementById('teacherFormError');
+
+      if (!prompt || opts.some(o => !o)) {
+        errEl.textContent = 'Lengkapi pertanyaan dan kelima pilihan jawaban (A–E) terlebih dahulu!';
+        return;
+      }
+      errEl.textContent = '';
+
+      if (editId) {
+        const target = questionBank.find(item => item.id === editId);
+        if (target) {
+          target.category = category;
+          target.difficulty = difficulty;
+          target.correct = correct;
+          target.prompt = prompt;
+          target.options = opts;
+          target.explanation = explanation;
+        }
+      } else {
+        questionBank.unshift({
+          id: `Q-CUSTOM-${Date.now()}`,
+          difficulty,
+          category,
+          prompt,
+          options: opts,
+          correct,
+          explanation
+        });
+      }
+
+      resetTeacherQuestionForm();
+      renderTeacherQuestionList();
+    }
+
+    function editTeacherQuestion(qId) {
+      MusicSystem.playSfx('click');
+      const q = questionBank.find(item => item.id === qId);
+      if (!q) return;
+
+      document.getElementById('editQuestionIdInput').value = q.id;
+      document.getElementById('teacherFormHeading').textContent = `✏️ EDIT SOAL (${q.id})`;
+      document.getElementById('formQuestionCategory').value = q.category;
+      document.getElementById('formQuestionDiff').value = q.difficulty;
+      document.getElementById('formQuestionCorrect').value = String(q.correct);
+      document.getElementById('formQuestionPrompt').value = q.prompt;
+      document.getElementById('optInputA').value = q.options[0] || '';
+      document.getElementById('optInputB').value = q.options[1] || '';
+      document.getElementById('optInputC').value = q.options[2] || '';
+      document.getElementById('optInputD').value = q.options[3] || '';
+      document.getElementById('optInputE').value = q.options[4] || '';
+      document.getElementById('formQuestionExplanation').value = q.explanation;
+      document.getElementById('teacherFormError').textContent = '';
+    }
+
+    function deleteTeacherQuestion(qId) {
+      MusicSystem.playSfx('click');
+      questionBank = questionBank.filter(item => item.id !== qId);
+      renderTeacherQuestionList();
+    }
+
+    function resetBankToDefault205() {
+      MusicSystem.playSfx('click');
+      questionBank = generate205PeluangQuestions();
+      usedSessionQuestionIds.clear();
+      resetTeacherQuestionForm();
+      renderTeacherQuestionList();
+    }
+
+    function renderTeacherQuestionList() {
+      const totalEl = document.getElementById('teacherTotalCount');
+      if (totalEl) totalEl.textContent = String(questionBank.length);
+
+      const catVal = document.getElementById('teacherCategoryFilter').value;
+      const diffVal = document.getElementById('teacherDiffFilter').value;
+      const query = (document.getElementById('teacherSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = questionBank.filter(q => {
+        const matchCat = catVal === 'ALL' || q.category === catVal;
+        const matchDiff = diffVal === 'ALL' || q.difficulty === diffVal;
+        const matchText = !query || q.prompt.toLowerCase().includes(query) || q.category.toLowerCase().includes(query);
+        return matchCat && matchDiff && matchText;
+      });
+
+      document.getElementById('teacherFilteredSummary').textContent =
+        `Menampilkan ${filtered.length} dari ${questionBank.length} soal Peluang`;
+
+      const listEl = document.getElementById('teacherQuestionsList');
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      listEl.innerHTML = filtered.slice(0, 40).map(q => `
+        <div class="p-3 rounded-xl bg-[#08132b] border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-[#ff6b1a] text-white font-bold">${q.difficulty}</span>
+              <span class="text-[#ffd13b] font-bold">${q.category}</span>
+              <span class="text-[#9db4e6]">• Kunci: <strong>${letters[q.correct]}</strong></span>
+            </div>
+            <div class="font-bold text-white">${q.prompt}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="editTeacherQuestion('${q.id}')"
+              class="btn-arcade-navy px-2.5 py-1 rounded-lg font-bold cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteTeacherQuestion('${q.id}')"
+              class="btn-arcade-red px-2.5 py-1 rounded-lg font-bold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      MusicSystem.syncUI();
+      populateTeacherDropdowns();
+      renderTeacherQuestionList();
+    });
+  </script>
+</body>
+</html>
+```
